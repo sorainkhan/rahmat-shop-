@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>রহমত শপ</title>
+<link href="https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8f5;--card:#fff;--ink:#14281f;--green:#0f5c43;--gold:#e3a21a;--line:#d5ded7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Hind Siliguri',sans-serif}
+header{background:var(--green);color:#fff;padding:32px 16px;text-align:center}
+h1{font:44px Galada,cursive;margin:0;color:var(--gold)}
+main{max-width:900px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.icon{font-size:48px}
+button{font:600 16px 'Hind Siliguri',sans-serif;background:var(--gold);color:var(--ink);border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+input,textarea{width:100%;font:inherit;padding:10px;margin:6px 0;border:1px solid var(--line);border-radius:8px}
+#msg{font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<h1>রহমত শপ</h1>
+<div>খাঁটি মধু, গুড়, হানিনাট আর পছন্দের পোশাক</div>
+</header>
+<main>
+<h2>খাবার</h2><div class="grid" id="food"></div>
+<h2>পোশাক</h2><div class="grid" id="cloth"></div>
+<h2>আপনার কার্ট</h2>
+<div id="cart"></div>
+<p><b id="total"></b></p>
+<form id="order">
+<input name="n" placeholder="আপনার নাম" required>
+<input name="p" type="tel" placeholder="মোবাইল নম্বর" required>
+<textarea name="a" placeholder="পূর্ণ ঠিকানা (চাদর বা ক্যাপের রং/সাইজও লিখুন)" required></textarea>
+<button>হোয়াটসঅ্যাপে অর্ডার পাঠান</button>
+<p id="msg" role="status"></p>
+</form>
+<p>পেমেন্ট: ক্যাশ অন ডেলিভারি</p>
+</main>
+<script>
+// এখানে আপনার হোয়াটসঅ্যাপ নম্বর দিন, যেমন "8801XXXXXXXXX"
+const WHATSAPP = "";
+// দামগুলো নমুনা, আসল দাম বসান
+const products = [
+ {c:"food",e:"🍯",n:"মধু (৫০০ গ্রাম)",p:450},
+ {c:"food",e:"🟤",n:"গুড় (১ কেজি)",p:250},
+ {c:"food",e:"🥜",n:"হানিনাট (৫০০ গ্রাম)",p:650},
+ {c:"cloth",e:"🧢",n:"ক্যালিগ্রাফি ক্যাপ",p:350},
+ {c:"cloth",e:"🧣",n:"ডিজাইনার শীতের চাদর",p:900}
+];
+const cart = {};
+const $ = id => document.getElementById(id);
+const sum = () => products.reduce((s,x,i) => s + x.p * (cart[i]||0), 0);
+function change(i,d){ cart[i] = Math.max(0,(cart[i]||0)+d); draw(); }
+function draw(){
+ $("cart").innerHTML = products.map((x,i) => cart[i] ? `<div class="row"><span>${x.n} × ${cart[i]}</span><span><button onclick="change(${i},-1)">−</button> <button onclick="change(${i},1)">+</button></span></div>` : "").join("") || "কার্ট খালি। উপরের পণ্য থেকে যোগ করুন।";
+ $("total").textContent = "মোট: ৳" + sum() + " (ডেলিভারি চার্জ আলাদা)";
+}
+products.forEach((x,i) => $(x.c).insertAdjacentHTML("beforeend",`<div class="item"><div class="icon">${x.e}</div><b>${x.n}</b><p>৳${x.p}</p><button onclick="change(${i},1)">কার্টে যোগ করুন</button></div>`));
+$("order").onsubmit = e => {
+ e.preventDefault();
+ if(!sum()) return $("msg").textContent = "আগে কার্টে পণ্য যোগ করুন।";
+ if(!WHATSAPP) return $("msg").textContent = "দোকানের হোয়াটসঅ্যাপ নম্বর এখনো বসানো হয়নি।";
+ const f = new FormData(e.target);
+ const items = products.map((x,i) => cart[i] ? `${x.n} × ${cart[i]}` : "").filter(Boolean).join("\n");
+ const text = `নতুন অর্ডার\n${items}\nমোট: ৳${sum()}\nনাম: ${f.get("n")}\nমোবাইল: ${f.get("p")}\nঠিকানা: ${f.get("a")}`;
+ location.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+};
+draw();
+</script>
+</body>
+</html>
