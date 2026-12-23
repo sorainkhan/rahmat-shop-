@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@theme {
+  --color-forest:#174D35; --color-gold:#C9A44C; --color-paper:#F8FAF7;
+  --font-body:"Hind Siliguri",sans-serif; --font-display:"Noto Serif Bengali",serif;
+}
+body{background:var(--color-paper);color:#1d2b23;font-family:var(--font-body)}
+h1,h2,.brand{font-family:var(--font-display)}
+html{scroll-behavior:smooth}
+/* mihrab arch: the brand's signature shape */
+.arch{border-radius:999px 999px 14px 14px}
